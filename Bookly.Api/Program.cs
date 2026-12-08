@@ -98,7 +98,16 @@ namespace Bookly.Api
             builder.Services.AddRedisOutputCache(builder.Configuration);
             builder.Services.AddRateLimiting();
             builder.Services.AddLocalization();
-
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AngularClient", policy =>
+                {
+                    policy
+                        .WithOrigins("http://localhost:4200")
+                        .AllowAnyHeader()
+                        .AllowAnyMethod();
+                });
+            });
             string[] supportedCultures = ["en", "ar"];
 
             var app = builder.Build();
@@ -128,13 +137,14 @@ namespace Bookly.Api
 
                 options.ApplyCurrentCultureToResponseHeaders = true;   // adds a Content-Language header
             });
-
+            app.UseStaticFiles();
             app.UseHangfireDashboard();
             app.UseMiddleware<ErrorHandlingMiddleware>();
             app.UseSwagger();
             app.UseSwaggerUI();
             app.UseHttpsRedirection();
             app.UseRateLimiter();
+            app.UseCors("AngularClient");
             app.UseAuthentication();
             app.UseAuthorization();
             app.UseHangfireDashboard("/hangfire", new DashboardOptions
