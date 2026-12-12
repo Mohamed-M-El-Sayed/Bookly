@@ -48,7 +48,7 @@ public class AuthService(
             return Result<AuthResponse>.Failure(AuthErrors.LoginFailed());
 
         return Result<AuthResponse>.Success(new AuthResponse(
-            new UserResponse(user.Id, user.Email!, roles),
+            new UserResponse(user.Id, user.FirstName, user.Email!, roles),
             accessToken.Token,
             accessToken.ExpiresAt,
             refreshToken.Token,
@@ -144,7 +144,7 @@ public class AuthService(
         var roles = await userManager.GetRolesAsync(user);
 
         return Result<AuthResponse>.Success(new AuthResponse(
-            new UserResponse(user.Id, user.Email!, roles),
+            new UserResponse(user.Id, user.FirstName, user.Email!, roles),
             newAccessToken.Token,
             newAccessToken.ExpiresAt,
             newRefreshToken.Token,
